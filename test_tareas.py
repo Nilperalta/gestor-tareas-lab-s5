@@ -45,7 +45,7 @@ def test_agregar_devuelve_la_tarea_y_la_pone_al_final():
 
 def test_agregar_sin_prioridad_queda_en_media():
     tarea = agregar([], "Leer")
-    assert tarea["prioridad"] == "media"
+    assert tarea == {"id": 1, "titulo": "Leer", "hecha": False, "prioridad": "media"}
 
 
 @pytest.mark.parametrize(

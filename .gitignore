@@ -1,0 +1,5 @@
+tareas.json
+__pycache__/
+.pytest_cache/
+.config/
+.atl/

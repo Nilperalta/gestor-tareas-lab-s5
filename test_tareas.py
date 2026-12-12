@@ -1,0 +1,201 @@
+"""Tests de tareas.py. Ejecútalos con: python -m pytest
+
+Un test por cada regla del docstring de cada función.
+"""
+
+import pytest
+
+from tareas import agregar, completar, editar, eliminar, limpiar_hechas
+
+
+def tareas_de_ejemplo():
+    """Devuelve una lista nueva de tres tareas para cada test."""
+    return [
+        {"id": 1, "titulo": "Estudiar", "hecha": False},
+        {"id": 2, "titulo": "Leer", "hecha": True},
+        {"id": 3, "titulo": "Practicar", "hecha": False},
+    ]
+
+
+# agregar
+
+
+def test_agregar_devuelve_la_tarea_y_la_pone_al_final():
+    tareas = [{"id": 1, "titulo": "Estudiar", "hecha": False}]
+    tarea = agregar(tareas, "Leer")
+    assert tarea == {"id": 2, "titulo": "Leer", "hecha": False}
+    assert tareas[-1] == tarea
+    assert len(tareas) == 2
+
+
+def test_agregar_quita_los_espacios_de_los_extremos():
+    tareas = []
+    tarea = agregar(tareas, "   Estudiar para el parcial  ")
+    assert tarea["titulo"] == "Estudiar para el parcial"
+
+
+def test_agregar_titulo_vacio_da_error():
+    tareas = []
+    with pytest.raises(ValueError, match="El título no puede estar vacío"):
+        agregar(tareas, "    ")
+    assert tareas == []
+
+
+def test_agregar_acepta_un_titulo_de_80_caracteres():
+    tareas = []
+    tarea = agregar(tareas, "a" * 80)
+    assert tarea["titulo"] == "a" * 80
+
+
+def test_agregar_titulo_de_81_caracteres_da_error():
+    tareas = []
+    with pytest.raises(ValueError, match="El título no puede superar 80 caracteres"):
+        agregar(tareas, "a" * 81)
+    assert tareas == []
+
+
+def test_agregar_en_lista_vacia_usa_el_id_1():
+    tareas = []
+    tarea = agregar(tareas, "Estudiar")
+    assert tarea["id"] == 1
+
+
+def test_agregar_usa_el_id_mas_alto_mas_uno():
+    # Las tareas 2, 3 y 4 se eliminaron: el id nuevo no debe repetir ninguno.
+    tareas = [
+        {"id": 1, "titulo": "Estudiar", "hecha": False},
+        {"id": 5, "titulo": "Leer", "hecha": False},
+    ]
+    tarea = agregar(tareas, "Practicar")
+    assert tarea["id"] == 6
+
+
+def test_agregar_la_tarea_nueva_empieza_sin_hacer():
+    tareas = [{"id": 1, "titulo": "Estudiar", "hecha": True}]
+    tarea = agregar(tareas, "Leer")
+    assert tarea["hecha"] is False
+
+
+# completar
+
+
+def test_completar_marca_la_tarea_como_hecha_y_la_devuelve():
+    tareas = tareas_de_ejemplo()
+    tarea = completar(tareas, 1)
+    assert tarea == {"id": 1, "titulo": "Estudiar", "hecha": True}
+    assert tareas[0]["hecha"] is True
+
+
+def test_completar_id_inexistente_da_error():
+    tareas = tareas_de_ejemplo()
+    with pytest.raises(ValueError, match="No existe la tarea 99"):
+        completar(tareas, 99)
+    assert tareas == tareas_de_ejemplo()
+
+
+def test_completar_dos_veces_la_tarea_sigue_hecha():
+    tareas = tareas_de_ejemplo()
+    completar(tareas, 1)
+    tarea = completar(tareas, 1)
+    assert tarea["hecha"] is True
+
+
+# eliminar
+
+
+def test_eliminar_quita_la_tarea_y_la_devuelve():
+    tareas = tareas_de_ejemplo()
+    tarea = eliminar(tareas, 2)
+    assert tarea == {"id": 2, "titulo": "Leer", "hecha": True}
+    assert tarea not in tareas
+    assert len(tareas) == 2
+
+
+def test_eliminar_id_inexistente_da_error():
+    tareas = tareas_de_ejemplo()
+    with pytest.raises(ValueError, match="No existe la tarea 99"):
+        eliminar(tareas, 99)
+    assert tareas == tareas_de_ejemplo()
+
+
+def test_eliminar_no_cambia_los_ids_de_las_demas():
+    tareas = tareas_de_ejemplo()
+    eliminar(tareas, 2)
+    assert [tarea["id"] for tarea in tareas] == [1, 3]
+
+
+# editar
+
+
+def test_editar_cambia_el_titulo_y_devuelve_la_tarea():
+    tareas = tareas_de_ejemplo()
+    tarea = editar(tareas, 1, "Estudiar para el parcial")
+    assert tarea == {"id": 1, "titulo": "Estudiar para el parcial", "hecha": False}
+    assert tareas[0]["titulo"] == "Estudiar para el parcial"
+
+
+def test_editar_quita_los_espacios_de_los_extremos():
+    tareas = tareas_de_ejemplo()
+    tarea = editar(tareas, 1, "  Repasar  ")
+    assert tarea["titulo"] == "Repasar"
+
+
+def test_editar_titulo_vacio_da_error():
+    tareas = tareas_de_ejemplo()
+    with pytest.raises(ValueError, match="El título no puede estar vacío"):
+        editar(tareas, 1, "   ")
+    assert tareas[0]["titulo"] == "Estudiar"
+
+
+def test_editar_acepta_un_titulo_de_80_caracteres():
+    tareas = tareas_de_ejemplo()
+    tarea = editar(tareas, 1, "a" * 80)
+    assert tarea["titulo"] == "a" * 80
+
+
+def test_editar_titulo_de_81_caracteres_da_error():
+    tareas = tareas_de_ejemplo()
+    with pytest.raises(ValueError, match="El título no puede superar 80 caracteres"):
+        editar(tareas, 1, "a" * 81)
+    assert tareas[0]["titulo"] == "Estudiar"
+
+
+def test_editar_id_inexistente_da_error():
+    tareas = tareas_de_ejemplo()
+    with pytest.raises(ValueError, match="No existe la tarea 99"):
+        editar(tareas, 99, "Repasar")
+    assert tareas == tareas_de_ejemplo()
+
+
+def test_editar_no_cambia_si_la_tarea_esta_hecha():
+    tareas = tareas_de_ejemplo()
+    hecha = editar(tareas, 2, "Leer el capítulo 3")
+    pendiente = editar(tareas, 1, "Repasar")
+    assert hecha["hecha"] is True
+    assert pendiente["hecha"] is False
+
+
+# limpiar_hechas
+
+
+def test_limpiar_hechas_quita_las_hechas_y_las_devuelve():
+    tareas = tareas_de_ejemplo()
+    quitadas = limpiar_hechas(tareas)
+    assert quitadas == [{"id": 2, "titulo": "Leer", "hecha": True}]
+    assert [tarea["id"] for tarea in tareas] == [1, 3]
+
+
+def test_limpiar_hechas_sin_hechas_no_cambia_nada():
+    tareas = [
+        {"id": 1, "titulo": "Estudiar", "hecha": False},
+        {"id": 2, "titulo": "Leer", "hecha": False},
+    ]
+    quitadas = limpiar_hechas(tareas)
+    assert quitadas == []
+    assert [tarea["id"] for tarea in tareas] == [1, 2]
+
+
+def test_limpiar_hechas_en_lista_vacia_devuelve_lista_vacia():
+    tareas = []
+    assert limpiar_hechas(tareas) == []
+    assert tareas == []

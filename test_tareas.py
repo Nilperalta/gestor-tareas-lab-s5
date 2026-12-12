@@ -185,6 +185,21 @@ def test_limpiar_hechas_quita_las_hechas_y_las_devuelve():
     assert [tarea["id"] for tarea in tareas] == [1, 3]
 
 
+def test_limpiar_hechas_quita_todas_aunque_esten_seguidas():
+    # Dos hechas consecutivas: la #1 y la #2. Debe quitar las dos.
+    tareas = [
+        {"id": 1, "titulo": "Estudiar", "hecha": True},
+        {"id": 2, "titulo": "Leer", "hecha": True},
+        {"id": 3, "titulo": "Practicar", "hecha": False},
+    ]
+    quitadas = limpiar_hechas(tareas)
+    assert quitadas == [
+        {"id": 1, "titulo": "Estudiar", "hecha": True},
+        {"id": 2, "titulo": "Leer", "hecha": True},
+    ]
+    assert [tarea["id"] for tarea in tareas] == [3]
+
+
 def test_limpiar_hechas_sin_hechas_no_cambia_nada():
     tareas = [
         {"id": 1, "titulo": "Estudiar", "hecha": False},

@@ -105,9 +105,6 @@ def limpiar_hechas(tareas):
       los mismos ids.
     - Si no hay tareas hechas, la lista no cambia y se devuelve [].
     """
-    quitadas = []
-    for tarea in tareas:
-        if tarea["hecha"]:
-            tareas.remove(tarea)
-            quitadas.append(tarea)
+    quitadas = [tarea for tarea in tareas if tarea["hecha"]]
+    tareas[:] = [tarea for tarea in tareas if not tarea["hecha"]]
     return quitadas

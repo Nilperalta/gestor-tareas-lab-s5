@@ -103,6 +103,36 @@ def cambiar_prioridad(tareas, id_tarea, prioridad):
     return tarea
 
 
+def ordenar_por_prioridad(tareas):
+    """Devuelve una lista nueva ordenada por prioridad.
+
+    Reglas:
+    - Primero "alta", luego "media" y al final "baja".
+    - Las tareas con la misma prioridad mantienen el orden que tenían.
+    - Una tarea sin la clave "prioridad" cuenta como "media".
+    - La lista recibida no cambia.
+    """
+    return sorted(
+        tareas,
+        key=lambda tarea: ORDEN_PRIORIDAD.get(
+            _prioridad_de(tarea), ORDEN_PRIORIDAD["media"]
+        ),
+    )
+
+
+def filtrar_por_prioridad(tareas, prioridad):
+    """Devuelve una lista nueva solo con las tareas de esa prioridad.
+
+    Reglas:
+    - La prioridad pedida se valida como en _validar_prioridad().
+    - Las tareas se devuelven en el mismo orden que tenían.
+    - Una tarea sin la clave "prioridad" cuenta como "media".
+    - La lista recibida no cambia.
+    """
+    prioridad = _validar_prioridad(prioridad)
+    return [tarea for tarea in tareas if _prioridad_de(tarea) == prioridad]
+
+
 def completar(tareas, id_tarea):
     """Marca la tarea como hecha y la devuelve.
 

@@ -21,11 +21,42 @@ def tareas_de_ejemplo():
 
 
 def test_agregar_devuelve_la_tarea_y_la_pone_al_final():
+    # Cambio de requisito de la Tarea B (criterio 3): agregar() ahora
+    # devuelve también "prioridad": "media". No es un test cambiado para
+    # que pase: la tarea nueva incluye la prioridad por especificación.
     tareas = [{"id": 1, "titulo": "Estudiar", "hecha": False}]
     tarea = agregar(tareas, "Leer")
-    assert tarea == {"id": 2, "titulo": "Leer", "hecha": False}
+    assert tarea == {"id": 2, "titulo": "Leer", "hecha": False, "prioridad": "media"}
     assert tareas[-1] == tarea
     assert len(tareas) == 2
+
+
+def test_agregar_sin_prioridad_queda_en_media():
+    tarea = agregar([], "Leer")
+    assert tarea["prioridad"] == "media"
+
+
+@pytest.mark.parametrize(
+    "valor, esperada",
+    [("  Alta ", "alta"), ("MEDIA", "media"), ("baja", "baja")],
+)
+def test_agregar_normaliza_la_prioridad(valor, esperada):
+    tarea = agregar([], "Leer", valor)
+    assert tarea["prioridad"] == esperada
+
+
+@pytest.mark.parametrize("valor", ["urgente", "", "   ", "Altaa"])
+def test_agregar_prioridad_no_valida_da_error(valor):
+    with pytest.raises(ValueError) as error:
+        agregar([], "Leer", valor)
+    assert str(error.value) == "La prioridad debe ser alta, media o baja"
+
+
+def test_agregar_prioridad_no_valida_no_agrega_nada():
+    tareas = []
+    with pytest.raises(ValueError):
+        agregar(tareas, "Leer", "urgente")
+    assert tareas == []
 
 
 def test_agregar_quita_los_espacios_de_los_extremos():

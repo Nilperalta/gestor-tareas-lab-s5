@@ -2,12 +2,35 @@
 
 Cada tarea es un diccionario como este:
 
-    {"id": 1, "titulo": "Estudiar", "hecha": False}
+    {"id": 1, "titulo": "Estudiar", "hecha": False, "prioridad": "media"}
 
 Todas las funciones reciben la lista de tareas, la modifican directamente
 y devuelven la tarea afectada. La excepción es limpiar_hechas(), que
 devuelve la lista de tareas que quitó.
 """
+
+PRIORIDADES = ("alta", "media", "baja")
+
+ORDEN_PRIORIDAD = {"alta": 0, "media": 1, "baja": 2}
+
+
+def _validar_prioridad(prioridad):
+    """Devuelve la prioridad limpia en minúsculas o lanza ValueError.
+
+    Se aceptan mayúsculas y espacios en los extremos. Cualquier otro valor,
+    incluido el texto vacío, lanza el mismo error. Lo usan agregar(),
+    cambiar_prioridad() y filtrar_por_prioridad().
+    """
+    if isinstance(prioridad, str):
+        prioridad = prioridad.strip().lower()
+        if prioridad in PRIORIDADES:
+            return prioridad
+    raise ValueError("La prioridad debe ser alta, media o baja")
+
+
+def _prioridad_de(tarea):
+    """Devuelve la prioridad de la tarea; sin la clave cuenta como "media"."""
+    return tarea.get("prioridad", "media")
 
 
 def _validar_titulo(titulo):
@@ -31,7 +54,7 @@ def _buscar(tareas, id_tarea):
     raise ValueError(f"No existe la tarea {id_tarea}")
 
 
-def agregar(tareas, titulo):
+def agregar(tareas, titulo, prioridad="media"):
     """Agrega una tarea nueva al final de la lista y la devuelve.
 
     Reglas:
@@ -39,17 +62,28 @@ def agregar(tareas, titulo):
     - Si el título queda vacío: ValueError("El título no puede estar vacío").
     - Si el título tiene más de 80 caracteres:
       ValueError("El título no puede superar 80 caracteres").
+    - La prioridad se valida como en _validar_prioridad(): se aceptan
+      "alta", "media" y "baja" con mayúsculas y espacios, y se guardan en
+      minúsculas. Sin prioridad, la tarea queda en "media". Una prioridad
+      no válida lanza ValueError("La prioridad debe ser alta, media o baja")
+      y no agrega nada.
     - El id es el id más alto de la lista + 1 (1 si la lista está vacía).
     - La tarea nueva empieza con hecha = False.
     """
     titulo = _validar_titulo(titulo)
+    prioridad = _validar_prioridad(prioridad)
 
     id_mayor = 0
     for tarea in tareas:
         if tarea["id"] > id_mayor:
             id_mayor = tarea["id"]
 
-    tarea_nueva = {"id": id_mayor + 1, "titulo": titulo, "hecha": False}
+    tarea_nueva = {
+        "id": id_mayor + 1,
+        "titulo": titulo,
+        "hecha": False,
+        "prioridad": prioridad,
+    }
     tareas.append(tarea_nueva)
     return tarea_nueva
 

@@ -5,7 +5,14 @@ Un test por cada regla del docstring de cada función.
 
 import pytest
 
-from tareas import agregar, completar, editar, eliminar, limpiar_hechas
+from tareas import (
+    agregar,
+    cambiar_prioridad,
+    completar,
+    editar,
+    eliminar,
+    limpiar_hechas,
+)
 
 
 def tareas_de_ejemplo():
@@ -105,6 +112,42 @@ def test_agregar_la_tarea_nueva_empieza_sin_hacer():
     tareas = [{"id": 1, "titulo": "Estudiar", "hecha": True}]
     tarea = agregar(tareas, "Leer")
     assert tarea["hecha"] is False
+
+
+# cambiar_prioridad
+
+
+def test_cambiar_prioridad_cambia_la_prioridad_y_devuelve_la_tarea():
+    tareas = [{"id": 1, "titulo": "Estudiar", "hecha": True, "prioridad": "media"}]
+    tarea = cambiar_prioridad(tareas, 1, "alta")
+    assert tarea is tareas[0]
+    assert tarea == {
+        "id": 1,
+        "titulo": "Estudiar",
+        "hecha": True,
+        "prioridad": "alta",
+    }
+
+
+def test_cambiar_prioridad_normaliza_mayusculas_y_espacios():
+    tareas = [{"id": 1, "titulo": "Estudiar", "hecha": False, "prioridad": "alta"}]
+    tarea = cambiar_prioridad(tareas, 1, "  BAJA ")
+    assert tarea["prioridad"] == "baja"
+
+
+def test_cambiar_prioridad_id_inexistente_da_error():
+    tareas = tareas_de_ejemplo()
+    with pytest.raises(ValueError) as error:
+        cambiar_prioridad(tareas, 99, "alta")
+    assert str(error.value) == "No existe la tarea 99"
+
+
+def test_cambiar_prioridad_no_valida_no_cambia_la_tarea():
+    tareas = [{"id": 1, "titulo": "Estudiar", "hecha": False, "prioridad": "media"}]
+    with pytest.raises(ValueError) as error:
+        cambiar_prioridad(tareas, 1, "urgente")
+    assert str(error.value) == "La prioridad debe ser alta, media o baja"
+    assert tareas[0]["prioridad"] == "media"
 
 
 # completar

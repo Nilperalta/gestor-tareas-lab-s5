@@ -88,6 +88,21 @@ def agregar(tareas, titulo, prioridad="media"):
     return tarea_nueva
 
 
+def cambiar_prioridad(tareas, id_tarea, prioridad):
+    """Cambia la prioridad de la tarea y la devuelve.
+
+    Reglas:
+    - La prioridad se valida como en _validar_prioridad().
+    - Si no existe una tarea con ese id: ValueError con el mensaje
+      "No existe la tarea 7" (con el id que se pidió).
+    - Con una prioridad no válida lanza ValueError y la tarea no cambia.
+    - No cambia el id, el título ni si está hecha.
+    """
+    tarea = _buscar(tareas, id_tarea)
+    tarea["prioridad"] = _validar_prioridad(prioridad)
+    return tarea
+
+
 def completar(tareas, id_tarea):
     """Marca la tarea como hecha y la devuelve.
 

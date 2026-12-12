@@ -3,8 +3,11 @@
 Un test por cada regla del docstring de cada función.
 """
 
+import json
+
 import pytest
 
+import almacen
 from tareas import (
     agregar,
     cambiar_prioridad,
@@ -362,3 +365,24 @@ def test_limpiar_hechas_en_lista_vacia_devuelve_lista_vacia():
     tareas = []
     assert limpiar_hechas(tareas) == []
     assert tareas == []
+
+
+# almacen.cargar
+
+
+def test_cargar_archivo_antiguo_agrega_media_y_conserva_la_prioridad(tmp_path):
+    ruta = tmp_path / "tareas.json"
+    ruta.write_text(
+        json.dumps(
+            [
+                {"id": 1, "titulo": "Estudiar", "hecha": False},
+                {"id": 2, "titulo": "Leer", "hecha": True, "prioridad": "alta"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    tareas = almacen.cargar(ruta)
+    assert tareas == [
+        {"id": 1, "titulo": "Estudiar", "hecha": False, "prioridad": "media"},
+        {"id": 2, "titulo": "Leer", "hecha": True, "prioridad": "alta"},
+    ]

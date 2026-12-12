@@ -7,11 +7,19 @@ RUTA = Path(__file__).resolve().parent / "tareas.json"
 
 
 def cargar(ruta=RUTA):
-    """Devuelve la lista de tareas guardada (lista vacía si no hay archivo)."""
+    """Devuelve la lista de tareas guardada (lista vacía si no hay archivo).
+
+    Las tareas de un archivo creado antes de la feature de prioridad no
+    tienen la clave "prioridad": se devuelven con "prioridad": "media".
+    Las tareas que ya la tienen la conservan.
+    """
     ruta = Path(ruta)
     if not ruta.exists():
         return []
-    return json.loads(ruta.read_text(encoding="utf-8"))
+    tareas = json.loads(ruta.read_text(encoding="utf-8"))
+    for tarea in tareas:
+        tarea.setdefault("prioridad", "media")
+    return tareas
 
 
 def guardar(tareas, ruta=RUTA):

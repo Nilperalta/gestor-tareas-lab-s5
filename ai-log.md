@@ -40,3 +40,21 @@ Copia este bloque para cada entrada nueva:
 - **Qué propuso el agente:** clasificó el trabajo como sustancial y creó `odd/tasks/prioridad-tareas.md` antes de escribir código; trabajó en cinco unidades con el test primero (prioridad y `agregar`, `cambiar_prioridad`, orden y filtro, compatibilidad de `almacen.cargar()` y vista web).
 - **Decisión:** aceptado. Por qué: el criterio 3 de `TAREA-B.md` cambia el contrato de `agregar`; actualizar el test es la consecuencia correcta, no un atajo para lograr el verde.
 - **Cómo lo verifiqué:** `python -m pytest` → `49 passed`; vista web con un arnés temporal que inicia el servidor y un `tareas.json` antiguo: prioridad visible, selector en el formulario, cambio de prioridad por tarea, orden por prioridad, filtros y aviso rojo exacto. También la puedes comprobar a mano con `python servidor.py`.
+
+
+
+## Entrada de la Tarea A
+
+- **Fecha:** 2026-12-11
+- **Paso del laboratorio:** Tarea A con ODD.
+- **Prompt clave (literal):**
+  > Corrige el bug que se describe en @TAREA-A.md y haz un commit con el cambio.
+- **Qué propuso el agente:** trató el cambio como pequeño, escribió un test de regresión y corrigió la eliminación de elementos durante el recorrido de una lista. No creó documentos ODD.
+- **Decisión:** aceptado, porque la solución conserva la identidad de la lista y corrige el comportamiento incorrecto.
+- **Cómo lo verifiqué:** `python -m pytest` → 25 passed. Revisé el commit `c3e3876` y reproduje el bug original en el navegador.
+
+## Observaciones de las tareas A y B
+
+- Engram presentó errores al guardar la memoria durante ambas tareas.
+- La tarea B se verificó manualmente en el navegador: creación de tareas con prioridades, cambio de prioridad, ordenamiento, filtros, eliminación de tareas hechas y persistencia de datos.
+- Las ocho comprobaciones manuales fueron satisfactorias.

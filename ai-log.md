@@ -29,3 +29,14 @@ Copia este bloque para cada entrada nueva:
 - **Qué propuso el agente:** clasificó el trabajo como pequeño, no creó ningún documento, escribió un test que falló por la razón esperada y luego cambió una línea.
 - **Decisión:** aceptado. Por qué: el test reproduce exactamente los pasos del reporte y el cambio es mínimo.
 - **Cómo lo verifiqué:** `python -m pytest` con todos los tests en verde, y repetí los pasos del reporte en el navegador.
+
+## Nota de la Tarea B: cambio de requisito en un test existente
+
+- **Fecha:** 2026-12-11
+- **Paso del laboratorio:** Tarea B con ODD
+- **Prompt clave (literal):**
+  > Implementa la feature que describe @TAREA-B.md. Los criterios 1 a 10 y 17 son obligatorios; los de la vista web (11 a 16) son opcionales: hazlos solo si terminas los obligatorios.
+- **Cambio de requisito (criterio 3):** `agregar()` ahora devuelve también `"prioridad": "media"`. Por eso `test_agregar_devuelve_la_tarea_y_la_pone_al_final` se actualizó para esperar `{"id": 2, "titulo": "Leer", "hecha": False, "prioridad": "media"}`. **Es un cambio de requisito, no un test cambiado para que pase.** Los demás tests existentes no se tocaron.
+- **Qué propuso el agente:** clasificó el trabajo como sustancial y creó `odd/tasks/prioridad-tareas.md` antes de escribir código; trabajó en cinco unidades con el test primero (prioridad y `agregar`, `cambiar_prioridad`, orden y filtro, compatibilidad de `almacen.cargar()` y vista web).
+- **Decisión:** aceptado. Por qué: el criterio 3 de `TAREA-B.md` cambia el contrato de `agregar`; actualizar el test es la consecuencia correcta, no un atajo para lograr el verde.
+- **Cómo lo verifiqué:** `python -m pytest` → `49 passed`; vista web con `python servidor.py` y un `tareas.json` antiguo: prioridad visible, selector en el formulario, cambio de prioridad por tarea, orden por prioridad, filtros y aviso rojo exacto.
